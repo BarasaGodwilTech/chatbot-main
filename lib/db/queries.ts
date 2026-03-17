@@ -37,9 +37,52 @@ import { generateHashedPassword } from "./utils";
 // use the Drizzle adapter for Auth.js / NextAuth
 // https://authjs.dev/reference/adapter/drizzle
 
-// biome-ignore lint: Forbidden non-null assertion.
-const client = postgres(process.env.POSTGRES_URL!);
-const db = drizzle(client);
+const isValidPostgresUrl = (value: string | undefined) => {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed === "****") return false;
+  if (/^\*+$/.test(trimmed)) return false;
+
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "postgres:" || url.protocol === "postgresql:";
+  } catch {
+    return false;
+  }
+};
+
+let client: ReturnType<typeof postgres> | null = null;
+let dbInstance: ReturnType<typeof drizzle> | null = null;
+
+const getDb = () => {
+  if (dbInstance) return dbInstance;
+
+  const postgresUrl = process.env.POSTGRES_URL;
+  if (!postgresUrl || !isValidPostgresUrl(postgresUrl)) {
+    throw new ChatbotError(
+      "offline:database",
+      "POSTGRES_URL not configured. Set a valid POSTGRES_URL in .env.local to enable database features."
+    );
+  }
+
+  client = postgres(postgresUrl);
+  dbInstance = drizzle(client);
+  return dbInstance;
+};
+
+// Proxy keeps the rest of this file unchanged while avoiding eager DB init at module import time.
+const db = new Proxy(
+  {},
+  {
+    get(_target, prop) {
+      const realDb: any = getDb();
+      const value = realDb[prop as any];
+      if (typeof value === "function") return value.bind(realDb);
+      return value;
+    },
+  }
+) as unknown as ReturnType<typeof drizzle>;
 
 export async function getUser(email: string): Promise<User[]> {
   try {
@@ -65,6 +108,15 @@ export async function createUser(email: string, password: string) {
 export async function createGuestUser() {
   const email = `guest-${Date.now()}`;
   const password = generateHashedPassword(generateUUID());
+
+  if (!isValidPostgresUrl(process.env.POSTGRES_URL)) {
+    return [
+      {
+        id: generateUUID(),
+        email,
+      },
+    ];
+  }
 
   try {
     return await db.insert(user).values({ email, password }).returning({

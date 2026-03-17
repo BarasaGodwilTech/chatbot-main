@@ -52,7 +52,21 @@
         "3001"
       ],
       "isBackground": true,
-      "problemMatcher": [],
+      "problemMatcher": [
+        {
+          "owner": "doctor-next",
+          "pattern": [
+            {
+              "regexp": ".*"
+            }
+          ],
+          "background": {
+            "activeOnStart": true,
+            "beginsPattern": "Starting dev server\\.\\.\\.",
+            "endsPattern": "Ready in"
+          }
+        }
+      ],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",

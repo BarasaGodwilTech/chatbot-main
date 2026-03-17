@@ -27,6 +27,14 @@
         "uriFormat": "%s",
         "action": "openExternally"
       }
+    },
+    {
+      "name": "UI: Open Chatbot (Doctor on 3001)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3001",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Doctor: Dev on port 3001"
     }
   ]
 }
