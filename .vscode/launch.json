@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: Next dev (inspect)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--inspect",
+        "./node_modules/next/dist/bin/next",
+        "dev",
+        "--turbo"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "envFile": "${workspaceFolder}/.env.local",
+      "env": {
+        "NODE_OPTIONS": ""
+      },
+      "preLaunchTask": "Doctor: Setup only (no dev)",
+      "serverReadyAction": {
+        "pattern": "- Local:.*(https?://.+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    }
+  ]
+}
